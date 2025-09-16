@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>График 2/2</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      background: #f4f4f9;
+    }
+    h1 { margin-bottom: 10px; }
+    #status {
+      font-size: 2em;
+      font-weight: bold;
+      padding: 10px 20px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .work { background: #4caf50; color: white; }
+    .rest { background: #f44336; color: white; }
+    table { margin: 20px auto; border-collapse: collapse; min-width: 340px; }
+    th, td { border: 1px solid #ccc; padding: 8px 12px; text-align: center; }
+    th { background: #eee; }
+    td.today { outline: 3px solid #ff9800; outline-offset: -3px; }
+    small { display: block; font-size: 0.8em; color: #333; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Моё расписание 2/2</h1>
+  <div id="status"></div>
+
+  <h2>Расписание на эту неделю</h2>
+  <table id="weekSchedule" aria-label="Расписание на неделю"></table>
+
+  <script>
+    const days = ["вс","пн","вт","ср","чт","пт","сб"];
+    const baseDate = new Date(2025, 8, 15); // 15.09.2025 — понедельник (выходной)
+    const today = new Date();
+
+    function getStatus(date) {
+      const d1 = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+      const d0 = Date.UTC(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      const diffDays = Math.floor((d1 - d0) / (1000*60*60*24));
+      const cycle = ((diffDays % 4) + 4) % 4;
+      return (cycle === 2 || cycle === 3) ? "работа" : "выходной";
+    }
+
+    const statusDiv = document.getElementById("status");
+    const todayStatus = getStatus(today);
+    statusDiv.textContent = (todayStatus === "работа") ? "Сегодня работа" : "Сегодня выходной";
+    statusDiv.className = (todayStatus === "работа") ? "work" : "rest";
+
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+
+    const table = document.getElementById("weekSchedule");
+    const header = document.createElement("tr");
+    const headerDays = days.slice(1).concat(["вс"]);
+    headerDays.forEach(d => {
+      const th = document.createElement("th");
+      th.textContent = d;
+      header.appendChild(th);
+    });
+    table.appendChild(header);
+
+    const tr = document.createElement("tr");
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + i);
+      const status = getStatus(date);
+
+      const td = document.createElement("td");
+      td.innerHTML = status + "<br><small>" + date.getDate() + "." + (date.getMonth()+1) + "</small>";
+      td.className = (status === "работа") ? "work" : "rest";
+
+      if (date.getFullYear() === today.getFullYear() &&
+          date.getMonth() === today.getMonth() &&
+          date.getDate() === today.getDate()) {
+        td.classList.add("today");
+      }
+
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  </script>
+</body>
+</html>
